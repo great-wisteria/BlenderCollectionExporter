@@ -14,10 +14,10 @@
   - ロード時にJSONから設定を復元するハンドラーの登録機構。
 
 ### Step 2: 基礎モジュールと設定管理の実装 (出力設定の管理)
-- [ ] `src/common/__init__.py` の作成
-- [ ] `src/common/properties.py` の実装
+- [x] `src/common/__init__.py` の作成
+- [x] `src/common/properties.py` の実装
   - `ExportPluginSettings` (PropertyGroup): 出力先パス `export_dir` を保持するプロパティ群。
-- [ ] `src/common/export_utils.py` の作成とJSONロード/セーブ処理の実装
+- [x] `src/common/export_utils.py` の作成とJSONロード/セーブ処理の実装
   - Blenderの `bpy.data.texts` を利用し、`BlenderCollectionExporterSetting.json` の読み書きを行う関数。
   - 絶対パス/相対パス（`//`）を相互変換して保存する処理。
 
