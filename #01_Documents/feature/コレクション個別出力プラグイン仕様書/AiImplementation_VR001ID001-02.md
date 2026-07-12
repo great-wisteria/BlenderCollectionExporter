@@ -24,11 +24,11 @@
   - エラー時にフォルダ設定ダイアログを自動で呼び出す仕組み（`need_folder_setup` フラグの返却）を廃止する。
 
 ### Step 3: UI・コンテキストメニューの改修
-- [ ] `src/context_menu/handlers.py` の改修
+- [x] `src/context_menu/handlers.py` の改修
   - メニューのテキストを変更する。
     - `Export Object(s)` → `Export Collection(s)`
     - `Set Export Folder` → `Change Export Folder`
-- [ ] `src/context_menu/operators.py` の改修
+- [x] `src/context_menu/operators.py` の改修
   - `OBJECT_OT_export_selected_collections` の `bl_label` を "Export Collection(s)" に変更し、自動ダイアログ呼び出し処理を削除してスキップされたエラー分を Warning などで通知するようにする。
   - `OBJECT_OT_set_export_folder` の `bl_label` を "Change Export Folder" に変更。
   - `OBJECT_OT_set_export_folder` の `invoke` メソッドを追加/改修し、ファイルブラウザを開く前の `self.directory` の初期値を設定する。選択中の先頭コレクションのパスが設定済みの場合はそのパス、未設定時は現在のblendファイルのフォルダ（`//` の絶対パス）、ファイル未保存時などは `os.path.expanduser("~/Documents")` などのWindowsドキュメントフォルダを指定して開くようにする。
