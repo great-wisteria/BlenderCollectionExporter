@@ -27,12 +27,12 @@
   - 保存前チェック（ファイルが未保存の場合は保存を促すエラー）。
   - 出力ファイル名の特殊文字（`\ / : * ? " < > |`）を `_` に置換するサニタイズ処理。
   - 同名ファイルが存在する場合は上書き。
-  - フォルダが存在しない場合はエラーを返し、設定画面を再表示させるフラグを返す。
+  - フォルダが存在しない場合は、自動的にフォルダを新規作成してそのまま出力処理を続行する。
 
 ### Step 4: UI・コンテキストメニューの実装 (コンテキストメニューからの個別出力)
 - [x] `src/context_menu/__init__.py` の作成
 - [x] `src/context_menu/operators.py` の実装
-  - `OBJECT_OT_set_export_folder`: 出力先フォルダを選択するダイアログ（`ExportHelper`）を表示し、設定を保存するオペレーター。
+  - `OBJECT_OT_set_export_folder`: 出力先フォルダを選択するダイアログを表示し、設定を保存するオペレーター。（ダミーファイル名付与バグを防ぐため、ExportHelperではなく標準のDIR_PATHを使用）
   - `OBJECT_OT_export_selected_collections`: 選択中の全コレクションを一括で別ファイルとして出力するオペレーター。
 - [x] `src/context_menu/handlers.py` の実装
   - アウトライナーの右クリックメニュー（`OUTLINER_MT_collection`）の末尾に、上記のオペレーターを呼び出す「Collection Exporter」サブメニューを描画する処理（`draw_collection_context_menu`）。
@@ -40,4 +40,4 @@
 ## 3. 実装時の注意点 (AIルール)
 - 常に `.agents/rules/coding-style.md` を参照し、docstringや来歴等のコメントフォーマットを遵守すること。
 - 未保存状態でのエクスポート時は明確なエラーメッセージ「You need to save blend file first」を出力すること。
-- 指定されたディレクトリが存在しない場合は、`OBJECT_OT_set_export_folder` オペレーターを自動的に呼び出す処理を入れること。
+- 指定されたディレクトリが存在しない場合は、自動的に作成する処理を入れること（エラー中断によるループ回避）。

@@ -57,6 +57,30 @@ def resolve_export_path(blend_file_path: str, export_dir: str) -> str:
     return os.path.abspath(bpy.path.abspath(export_dir))
 
 # 機能概要
+# 指定されたコレクションとその子コレクション、およびそれらに含まれる全オブジェクトのセットを取得する
+# 来歴
+# - [VR001ID001-01] コレクション個別出力プラグイン
+# 引数
+# col：対象のコレクション
+# 戻り値：コレクションとオブジェクトを含む set
+def get_all_collections_and_objects(col) -> set:
+    datablocks = set()
+    datablocks.add(col)
+    for obj in col.objects:
+        datablocks.add(obj)
+        # オブジェクトの実体データ（メッシュ、カーブ等）を含める
+        if obj.data:
+            datablocks.add(obj.data)
+        # マテリアルを含める
+        if hasattr(obj, "material_slots"):
+            for slot in obj.material_slots:
+                if slot.material:
+                    datablocks.add(slot.material)
+    for child in col.children:
+        datablocks.update(get_all_collections_and_objects(child))
+    return datablocks
+
+# 機能概要
 # 指定されたコレクション群をそれぞれ独立した .blend ファイルとして出力する
 # 来歴
 # - [VR001ID001-01] コレクション個別出力プラグイン
@@ -83,10 +107,22 @@ def export_collections(context, collections) -> tuple[bool, str, bool]:
         safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
         target_filepath = os.path.join(resolved_dir, f"{safe_name}.blend")
         
+        # 開いた時にオブジェクトがビューポートやアウトライナーに表示されるように、一時的なシーンを作成してリンクする
+        temp_scene = bpy.data.scenes.new(name=col.name)
         try:
-            # {col} を渡すことで、対象コレクションと依存するオブジェクト群が書き出される
-            bpy.data.libraries.write(target_filepath, {col})
+            temp_scene.collection.children.link(col)
+            
+            # コレクションとその中の全オブジェクトを取得
+            datablocks = get_all_collections_and_objects(col)
+            # 一時シーンも保存対象に含める
+            datablocks.add(temp_scene)
+            
+            bpy.data.libraries.write(target_filepath, datablocks)
         except Exception as e:
+            bpy.data.scenes.remove(temp_scene)
             return False, f"Failed to export {col.name}: {str(e)}", False
+            
+        # 出力完了後、一時シーンを削除
+        bpy.data.scenes.remove(temp_scene)
             
     return True, "Export completed successfully", False

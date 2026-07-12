@@ -1,5 +1,4 @@
 import bpy
-from bpy_extras.io_utils import ExportHelper
 from ..common.export_utils import export_collections, save_settings_to_json
 
 # 機能概要
@@ -9,28 +8,26 @@ from ..common.export_utils import export_collections, save_settings_to_json
 # 引数
 # なし
 # 戻り値：なし
-class OBJECT_OT_set_export_folder(bpy.types.Operator, ExportHelper):
+class OBJECT_OT_set_export_folder(bpy.types.Operator):
     bl_idname = "object.set_export_folder"
     bl_label = "Set Export Folder"
     bl_description = "Set the folder where collections will be exported"
     
-    filename_ext = ""
-    use_filter_folder = True
-    filepath: bpy.props.StringProperty(
+    directory: bpy.props.StringProperty(
         name="Folder Path",
         description="Select folder for export",
         maxlen=1024,
         subtype='DIR_PATH',
     )
     
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+    
     def execute(self, context):
         import os
-        filepath = self.filepath
+        filepath = self.directory
         
-        # ExportHelper with DIR_PATH sometimes appends a dummy filename (e.g. "untitled")
-        if not os.path.isdir(filepath):
-            filepath = os.path.dirname(filepath)
-            
         # 可能な場合は相対パスに変換する
         if bpy.data.is_saved:
             try:
