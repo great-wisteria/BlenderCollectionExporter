@@ -1,6 +1,7 @@
 import bpy
 import json
 import os
+import re
 
 SETTING_TEXT_NAME = "BlenderCollectionExporterSetting.json"
 
@@ -59,3 +60,35 @@ def resolve_export_path(blend_file_path: str, export_dir: str) -> str:
         return os.path.abspath(os.path.join(base_dir, export_dir[2:]))
     
     return os.path.abspath(export_dir)
+
+# 機能概要
+# 指定されたコレクション群をそれぞれ独立した .blend ファイルとして出力する
+# 来歴
+# - [VR001ID001-01] コレクション個別出力プラグイン
+# 引数
+# context：Blenderのコンテキスト
+# collections：出力対象となるコレクションのリスト（bpy.types.Collection のリスト）
+# 戻り値：(処理結果(bool), メッセージ(str), フォルダ設定が必要か(bool)) のタプル
+def export_collections(context, collections) -> tuple[bool, str, bool]:
+    blend_file_path = bpy.data.filepath
+    if not blend_file_path:
+        return False, "You need to save blend file first", False
+        
+    export_dir = context.scene.collection_exporter_settings.export_dir
+    resolved_dir = resolve_export_path(blend_file_path, export_dir)
+    
+    if not os.path.exists(resolved_dir):
+        return False, f"Directory does not exist: {resolved_dir}", True
+        
+    for col in collections:
+        # ファイル名として使用できない特殊文字をアンダースコアに置換
+        safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
+        target_filepath = os.path.join(resolved_dir, f"{safe_name}.blend")
+        
+        try:
+            # {col} を渡すことで、対象コレクションと依存するオブジェクト群が書き出される
+            bpy.data.libraries.write(target_filepath, {col})
+        except Exception as e:
+            return False, f"Failed to export {col.name}: {str(e)}", False
+            
+    return True, "Export completed successfully", False
