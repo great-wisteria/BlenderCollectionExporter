@@ -13,8 +13,6 @@
   👉 `.agents/rules/coding-style.md` を必ず参照すること。
 - **【仕様書や設計書（.md）を作成・更新する場合】**
   👉 `.agents/rules/doc-style.md` を必ず参照すること。
-- **【Gitのコミットメッセージを生成・記述する場合】**
-  👉 `.agents/rules/git-style.md` を必ず参照すること。
 
 ---
 **【絶対順守事項：コーディング時の規約参照】**
