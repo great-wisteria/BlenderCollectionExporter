@@ -8,11 +8,11 @@
 本実装は、仕様書の要件定義（VR001ID001-02）に従い、以下のステップで進める。
 
 ### Step 1: JSONデータ構造とパス管理処理の改修
-- [ ] `src/common/export_utils.py` の改修
+- [x] `src/common/export_utils.py` の改修
   - 既存の `{ "export_dir": "path" }` という構造を廃止し、`{ "CollectionName1": "path1", "CollectionName2": "path2" }` のようにコレクション名ごとのパスを保持する形式に変更する。
   - `save_settings_to_json` を改修し、受け取った複数の対象コレクションに対して一括でJSON内のパス（辞書のキー）を更新・保存できるようにする。JSONが手動編集などで破損していた場合は、パース失敗として空の設定 `{}` にリセットしてから上書き保存する。
   - `load_settings_from_json` を廃止・改修し、コレクション名を受け取ってそのコレクション専用のパス（未設定時はデフォルトパス `//BlenderCollectionExporter`）を返す `get_collection_export_path(col_name)` などの関数を新設する。
-- [ ] `src/common/properties.py` および `src/__init__.py` の改修（不要な共通設定の削除）
+- [x] `src/common/properties.py` および `src/__init__.py` の改修（不要な共通設定の削除）
   - 個別設定への移行に伴い、`ExportPluginSettings` (`export_dir`) の定義を廃止（ファイルごと削除）。
   - `src/__init__.py` 内の `load_exporter_settings` ハンドラーおよび `ExportPluginSettings` の登録・解除処理をすべて削除する。
 

@@ -6,43 +6,58 @@ import re
 SETTING_TEXT_NAME = "BlenderCollectionExporterSetting.json"
 
 # 機能概要
-# 設定情報をBlenderのTextデータブロックにJSON形式で保存する
+# 設定情報をBlenderのTextデータブロックにJSON形式で保存する。
+# 手動編集などで破損していた場合は空の設定にリセットしてから更新する。
 # 来歴
 # - [VR001ID001-01] コレクション個別出力プラグイン
+# - [VR001ID001-02] コレクション毎のパス設定と複数選択対応
 # 引数
+# collection_names：保存対象のコレクション名のリスト
 # export_dir：保存するエクスポート先のディレクトリパス
 # 戻り値：なし
-def save_settings_to_json(export_dir: str) -> None:
-    settings = {
-        "export_dir": export_dir
-    }
-    
+def save_settings_to_json(collection_names: list, export_dir: str) -> None:
     text_data = bpy.data.texts.get(SETTING_TEXT_NAME)
+    settings = {}
+    
     if not text_data:
         text_data = bpy.data.texts.new(SETTING_TEXT_NAME)
-    
+    else:
+        try:
+            content = text_data.as_string()
+            if content.strip():
+                settings = json.loads(content)
+        except Exception:
+            # 破損時は空の設定にリセット
+            settings = {}
+            
+    for name in collection_names:
+        settings[name] = export_dir
+        
     text_data.clear()
     text_data.write(json.dumps(settings, indent=4))
 
 # 機能概要
-# BlenderのTextデータブロックからJSON形式の設定情報を読み込む
+# 指定したコレクション専用の出力パスをJSONから取得する。
+# 未設定時や取得失敗時はデフォルトパスを返す。
 # 来歴
-# - [VR001ID001-01] コレクション個別出力プラグイン
+# - [VR001ID001-02] コレクション毎のパス設定と複数選択対応
 # 引数
-# なし
-# 戻り値：JSONから読み込んだ出力先パスの文字列。未設定時はデフォルトパスを返す
-def load_settings_from_json() -> str:
+# col_name：対象のコレクション名
+# 戻り値：JSONから読み込んだ出力先パスの文字列。
+def get_collection_export_path(col_name: str) -> str:
     text_data = bpy.data.texts.get(SETTING_TEXT_NAME)
+    default_path = "//BlenderCollectionExporter"
     if not text_data:
-        return "//BlenderCollectionExporter"
-    
+        return default_path
+        
     try:
         content = text_data.as_string()
+        if not content.strip():
+            return default_path
         settings = json.loads(content)
-        return settings.get("export_dir", "//BlenderCollectionExporter")
-    except Exception as e:
-        print(f"Failed to load settings: {e}")
-        return "//BlenderCollectionExporter"
+        return settings.get(col_name, default_path)
+    except Exception:
+        return default_path
 
 # 機能概要
 # 相対パスと絶対パスを考慮して、最終的な出力先ディレクトリの絶対パスを解決する
