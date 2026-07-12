@@ -10,8 +10,8 @@ This manual explains how to use the **Blender Collection Exporter** add-on. This
 
 ## 3. Operation Methods (By Language)
 Please select your preferred language for step-by-step instructions:
-- [English (en)](operation/README_EN.md)
-- [日本語 (ja)](operation/README_JP.md)
-- [简体中文 (zh-CN)](operation/README_CN.md)
-- [繁體中文 (zh-TW)](operation/README_TW.md)
-- [한국어 (ko)](operation/README_KO.md)
+- [English (en)](%2301_Documents/user_manual/operation/README_EN.md)
+- [日本語 (ja)](%2301_Documents/user_manual/operation/README_JP.md)
+- [简体中文 (zh-CN)](%2301_Documents/user_manual/operation/README_CN.md)
+- [繁體中文 (zh-TW)](%2301_Documents/user_manual/operation/README_TW.md)
+- [한국어 (ko)](%2301_Documents/user_manual/operation/README_KO.md)
