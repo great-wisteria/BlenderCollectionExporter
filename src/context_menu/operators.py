@@ -24,7 +24,13 @@ class OBJECT_OT_set_export_folder(bpy.types.Operator, ExportHelper):
     )
     
     def execute(self, context):
+        import os
         filepath = self.filepath
+        
+        # ExportHelper with DIR_PATH sometimes appends a dummy filename (e.g. "untitled")
+        if not os.path.isdir(filepath):
+            filepath = os.path.dirname(filepath)
+            
         # 可能な場合は相対パスに変換する
         if bpy.data.is_saved:
             try:

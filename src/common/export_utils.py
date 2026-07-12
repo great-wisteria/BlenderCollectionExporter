@@ -73,7 +73,10 @@ def export_collections(context, collections) -> tuple[bool, str, bool]:
     resolved_dir = resolve_export_path(blend_file_path, export_dir)
     
     if not os.path.exists(resolved_dir):
-        return False, f"Directory does not exist: {resolved_dir}", True
+        try:
+            os.makedirs(resolved_dir)
+        except Exception as e:
+            return False, f"Failed to create directory: {resolved_dir} ({str(e)})", True
         
     for col in collections:
         # ファイル名として使用できない特殊文字をアンダースコアに置換
