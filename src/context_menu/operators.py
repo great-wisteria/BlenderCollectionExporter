@@ -24,11 +24,19 @@ class OBJECT_OT_set_export_folder(bpy.types.Operator, ExportHelper):
     )
     
     def execute(self, context):
+        filepath = self.filepath
+        # 可能な場合は相対パスに変換する
+        if bpy.data.is_saved:
+            try:
+                filepath = bpy.path.relpath(filepath)
+            except ValueError:
+                pass
+                
         # Update settings
-        context.scene.collection_exporter_settings.export_dir = self.filepath
+        context.scene.collection_exporter_settings.export_dir = filepath
         # Save to JSON
-        save_settings_to_json(self.filepath)
-        self.report({'INFO'}, f"Export folder set to: {self.filepath}")
+        save_settings_to_json(filepath)
+        self.report({'INFO'}, f"Export folder set to: {filepath}")
         return {'FINISHED'}
 
 # 機能概要

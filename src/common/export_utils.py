@@ -53,13 +53,8 @@ def load_settings_from_json() -> str:
 # export_dir：設定に保存されている出力先ディレクトリパス
 # 戻り値：解決された出力先の絶対パス
 def resolve_export_path(blend_file_path: str, export_dir: str) -> str:
-    if export_dir.startswith("//"):
-        base_dir = os.path.dirname(blend_file_path) if blend_file_path else ""
-        if not base_dir:
-            return ""
-        return os.path.abspath(os.path.join(base_dir, export_dir[2:]))
-    
-    return os.path.abspath(export_dir)
+    # bpy.path.abspath は // から始まる相対パスを現在のblendファイルのパスを基準に絶対パスへ変換する
+    return os.path.abspath(bpy.path.abspath(export_dir))
 
 # 機能概要
 # 指定されたコレクション群をそれぞれ独立した .blend ファイルとして出力する
