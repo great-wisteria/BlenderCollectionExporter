@@ -17,7 +17,7 @@
   - `src/__init__.py` 内の `load_exporter_settings` ハンドラーおよび `ExportPluginSettings` の登録・解除処理をすべて削除する。
 
 ### Step 2: 複数選択・個別パス出力への対応
-- [ ] `src/common/export_utils.py` の `export_collections` 関数改修
+- [x] `src/common/export_utils.py` の `export_collections` 関数改修
   - エクスポート処理開始前に、対象コレクションの出力ファイル名（禁則文字置換後の名前の小文字 `safe_name.lower()`）をチェックし、重複しているものがあれば「同名のコレクションが存在します」とエラーを返し全体を即時中断する処理を追加する（Windows等での上書き消失防止）。
   - 共通設定から `export_dir` を取得する処理を廃止し、ループ内の `for col in collections:` の中で `get_collection_export_path(col.name)` を呼び出し、各コレクションごとに独立して出力先ディレクトリを解決（作成・出力）するロジックに変更する。
   - いずれかの出力でエラー（フォルダ作成失敗など）が発生しても `return False` で全体処理を中断せず、エラーメッセージをリストに保持して `continue` で次のコレクション処理を継続する。ループ完了後、エラーがあった場合はそれをまとめて報告する。

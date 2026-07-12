@@ -96,29 +96,43 @@ def get_all_collections_and_objects(col) -> set:
     return datablocks
 
 # 機能概要
-# 指定されたコレクション群をそれぞれ独立した .blend ファイルとして出力する
+# 指定されたコレクション群をそれぞれ独立した .blend ファイルとして出力する。
+# エラー発生時は中断せずスキップし、最後にまとめて報告する。
 # 来歴
 # - [VR001ID001-01] コレクション個別出力プラグイン
+# - [VR001ID001-02] コレクション毎のパス設定と複数選択対応
 # 引数
 # context：Blenderのコンテキスト
 # collections：出力対象となるコレクションのリスト（bpy.types.Collection のリスト）
-# 戻り値：(処理結果(bool), メッセージ(str), フォルダ設定が必要か(bool)) のタプル
-def export_collections(context, collections) -> tuple[bool, str, bool]:
+# 戻り値：(処理結果(bool), メッセージ(str)) のタプル
+def export_collections(context, collections) -> tuple[bool, str]:
     blend_file_path = bpy.data.filepath
     if not blend_file_path:
-        return False, "You need to save blend file first", False
+        return False, "You need to save blend file first"
         
-    export_dir = context.scene.collection_exporter_settings.export_dir
-    resolved_dir = resolve_export_path(blend_file_path, export_dir)
-    
-    if not os.path.exists(resolved_dir):
-        try:
-            os.makedirs(resolved_dir)
-        except Exception as e:
-            return False, f"Failed to create directory: {resolved_dir} ({str(e)})", True
-        
+    # 重複ファイル名のチェック（大文字小文字の違いによる上書き消失防止）
+    safe_names = {}
     for col in collections:
-        # ファイル名として使用できない特殊文字をアンダースコアに置換
+        safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
+        lower_name = safe_name.lower()
+        if lower_name in safe_names:
+            return False, f"Export aborted: Name collision detected between '{col.name}' and '{safe_names[lower_name]}'."
+        safe_names[lower_name] = col.name
+    
+    errors = []
+    success_count = 0
+    
+    for col in collections:
+        export_dir = get_collection_export_path(col.name)
+        resolved_dir = resolve_export_path(blend_file_path, export_dir)
+        
+        if not os.path.exists(resolved_dir):
+            try:
+                os.makedirs(resolved_dir)
+            except Exception as e:
+                errors.append(f"Failed to create directory for {col.name}: {str(e)}")
+                continue
+                
         safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
         target_filepath = os.path.join(resolved_dir, f"{safe_name}.blend")
         
@@ -133,11 +147,15 @@ def export_collections(context, collections) -> tuple[bool, str, bool]:
             datablocks.add(temp_scene)
             
             bpy.data.libraries.write(target_filepath, datablocks)
+            success_count += 1
         except Exception as e:
+            errors.append(f"Failed to export {col.name}: {str(e)}")
+        finally:
+            # 出力完了後、またはエラー発生時に一時シーンを確実に削除
             bpy.data.scenes.remove(temp_scene)
-            return False, f"Failed to export {col.name}: {str(e)}", False
             
-        # 出力完了後、一時シーンを削除
-        bpy.data.scenes.remove(temp_scene)
-            
-    return True, "Export completed successfully", False
+    if errors:
+        error_msg = "\n".join(errors)
+        return False, f"Exported {success_count} collections with errors:\n{error_msg}"
+        
+    return True, f"Successfully exported {success_count} collections."
