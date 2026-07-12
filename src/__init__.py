@@ -9,6 +9,8 @@
 
 import bpy
 from .common.properties import ExportPluginSettings
+from .context_menu.operators import OBJECT_OT_set_export_folder, OBJECT_OT_export_selected_collections
+from .context_menu.handlers import COLLECTION_MT_exporter_submenu, draw_collection_context_menu
 
 bl_info = {
     "name": "Blender Collection Exporter",
@@ -24,6 +26,9 @@ bl_info = {
 
 classes = (
     ExportPluginSettings,
+    OBJECT_OT_set_export_folder,
+    OBJECT_OT_export_selected_collections,
+    COLLECTION_MT_exporter_submenu,
 )
 
 # 機能概要
@@ -38,6 +43,7 @@ def register() -> None:
         bpy.utils.register_class(cls)
         
     bpy.types.Scene.collection_exporter_settings = bpy.props.PointerProperty(type=ExportPluginSettings)
+    bpy.types.OUTLINER_MT_collection.append(draw_collection_context_menu)
 
 # 機能概要
 # プラグインの各クラスの登録を解除する
@@ -47,6 +53,7 @@ def register() -> None:
 # なし
 # 戻り値：なし
 def unregister() -> None:
+    bpy.types.OUTLINER_MT_collection.remove(draw_collection_context_menu)
     del bpy.types.Scene.collection_exporter_settings
     
     for cls in reversed(classes):

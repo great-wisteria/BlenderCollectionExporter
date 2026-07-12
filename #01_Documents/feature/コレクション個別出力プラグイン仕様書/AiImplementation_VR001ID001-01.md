@@ -30,11 +30,11 @@
   - フォルダが存在しない場合はエラーを返し、設定画面を再表示させるフラグを返す。
 
 ### Step 4: UI・コンテキストメニューの実装 (コンテキストメニューからの個別出力)
-- [ ] `src/context_menu/__init__.py` の作成
-- [ ] `src/context_menu/operators.py` の実装
+- [x] `src/context_menu/__init__.py` の作成
+- [x] `src/context_menu/operators.py` の実装
   - `OBJECT_OT_set_export_folder`: 出力先フォルダを選択するダイアログ（`ExportHelper`）を表示し、設定を保存するオペレーター。
   - `OBJECT_OT_export_selected_collections`: 選択中の全コレクションを一括で別ファイルとして出力するオペレーター。
-- [ ] `src/context_menu/handlers.py` の実装
+- [x] `src/context_menu/handlers.py` の実装
   - アウトライナーの右クリックメニュー（`OUTLINER_MT_collection`）の末尾に、上記のオペレーターを呼び出す「Collection Exporter」サブメニューを描画する処理（`draw_collection_context_menu`）。
 
 ## 3. 実装時の注意点 (AIルール)
