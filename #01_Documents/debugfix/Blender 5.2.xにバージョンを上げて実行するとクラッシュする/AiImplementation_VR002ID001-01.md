@@ -11,11 +11,11 @@ Blender 5.2.xでコレクションのエクスポートを実行した際、新�
 本実装は、仕様書の要件定義（VR002ID001-01）に従い、以下のステップで進める。
 
 ### Step 1: ViewLayerの強制初期化処理の実装
-- [ ] `src/common/export_utils.py` の `export_collections` の改修
+- [x] `src/common/export_utils.py` の `export_collections` の改修
   - `temp_scene` 作成直後に現在のアクティブシーン（`original_scene`）を退避する処理を追加する（背景モード実行などを考慮し `getattr(context, "window", None)` で存在チェックを行う）。
   - `context.window` が存在する場合のみ、`context.window.scene` を `temp_scene` に一時的に切り替え、`context.evaluated_depsgraph_get().update()` を呼び出してシーンの ViewLayer を強制初期化する。
   - `bpy.data.libraries.write` の完了後（`finally` ブロック内）、切り替えていたアクティブシーンを `original_scene` に確実に戻す処理を追加する。
-- [ ] コーディング規約（`coding-style.md`）への準拠
+- [x] コーディング規約（`coding-style.md`）への準拠
   - 関数のdocstring（来歴）に `- [VR002ID001-01] クラッシュ回避処理の実装` を追記する。
 
 ## 4. 変更後のコードイメージ
