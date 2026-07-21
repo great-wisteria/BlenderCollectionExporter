@@ -4,6 +4,7 @@ on:
   # mainブランチまたはmasterブランチへのPush時に実行
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*" ]
   # mainブランチまたはmasterブランチへのPull Request作成時に実行
   pull_request:
     branches: [ "main", "master" ]
@@ -53,3 +54,16 @@ jobs:
     - name: Run Integration Tests in Blender
       run: |
         blender --background --python tests/run_integration.py
+
+    # 8. アドオンをビルドする (タグPush時のみ実行)
+    - name: Build addon
+      if: startsWith(github.ref, 'refs/tags/')
+      run: cmd /c build.bat
+
+    # 9. GitHub Releaseの作成とZIPのアップロード (自動リリースノート付き)
+    - name: Upload Release Asset
+      uses: softprops/action-gh-release@v2
+      if: startsWith(github.ref, 'refs/tags/')
+      with:
+        files: Release/BlenderCollectionExporter.zip
+        generate_release_notes: true
