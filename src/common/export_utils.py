@@ -102,6 +102,7 @@ def get_all_collections_and_objects(col) -> set:
 # - [VR001ID001-01] コレクション個別出力プラグイン
 # - [VR001ID001-02] コレクション毎のパス設定と複数選択対応
 # - [VR002ID001-01] クラッシュ回避処理の実装
+# - [VR002ID002-01] エラー処理の抜け漏れ対応
 # 引数
 # context：Blenderのコンテキスト
 # collections：出力対象となるコレクションのリスト（bpy.types.Collection のリスト）
@@ -124,48 +125,49 @@ def export_collections(context, collections) -> tuple[bool, str]:
     success_count = 0
     
     for col in collections:
-        export_dir = get_collection_export_path(col.name)
-        resolved_dir = resolve_export_path(blend_file_path, export_dir)
-        
-        if not os.path.exists(resolved_dir):
-            try:
-                os.makedirs(resolved_dir)
-            except Exception as e:
-                errors.append(f"Failed to create directory for {col.name}: {str(e)}")
-                continue
-                
-        safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
-        target_filepath = os.path.join(resolved_dir, f"{safe_name}.blend")
-        
-        # 開いた時にオブジェクトがビューポートやアウトライナーに表示されるように、一時的なシーンを作成してリンクする
-        temp_scene = bpy.data.scenes.new(name=col.name)
-        original_scene = context.window.scene if getattr(context, "window", None) else None
-        
         try:
-            temp_scene.collection.children.link(col)
+            export_dir = get_collection_export_path(col.name)
+            resolved_dir = resolve_export_path(blend_file_path, export_dir)
             
-            # 【追加】新規シーンのViewLayer初期化処理 (VR002ID001-01)
-            if original_scene:
-                context.window.scene = temp_scene
-                context.evaluated_depsgraph_get().update()
+            if not os.path.exists(resolved_dir):
+                os.makedirs(resolved_dir)
+                    
+            safe_name = re.sub(r'[\\/:*?"<>|]', '_', col.name)
+            target_filepath = os.path.join(resolved_dir, f"{safe_name}.blend")
+            
+            # 開いた時にオブジェクトがビューポートやアウトライナーに表示されるように、一時的なシーンを作成してリンクする
+            temp_scene = bpy.data.scenes.new(name=col.name)
+            original_scene = context.window.scene if getattr(context, "window", None) else None
+            
+            try:
+                temp_scene.collection.children.link(col)
                 
-            # コレクションとその中の全オブジェクトを取得
-            datablocks = get_all_collections_and_objects(col)
-            # 一時シーンも保存対象に含める
-            datablocks.add(temp_scene)
-            
-            bpy.data.libraries.write(target_filepath, datablocks)
-            success_count += 1
+                # 【追加】新規シーンのViewLayer初期化処理 (VR002ID001-01)
+                if original_scene:
+                    context.window.scene = temp_scene
+                    context.evaluated_depsgraph_get().update()
+                    
+                # コレクションとその中の全オブジェクトを取得
+                datablocks = get_all_collections_and_objects(col)
+                # 一時シーンも保存対象に含める
+                datablocks.add(temp_scene)
+                
+                bpy.data.libraries.write(target_filepath, datablocks)
+                success_count += 1
+            finally:
+                # 【追加】アクティブシーン復元のフェイルセーフ (VR002ID002-01)
+                try:
+                    if original_scene and getattr(context, "window", None):
+                        if context.window.scene == temp_scene:
+                            context.window.scene = original_scene
+                except Exception as e:
+                    print(f"Failed to restore original scene: {e}")
+                        
+                # 出力完了後、またはエラー発生時に一時シーンを確実に削除
+                bpy.data.scenes.remove(temp_scene)
+                
         except Exception as e:
             errors.append(f"Failed to export {col.name}: {str(e)}")
-        finally:
-            # 【追加】アクティブシーンの復元 (VR002ID001-01)
-            if original_scene and getattr(context, "window", None):
-                if context.window.scene == temp_scene:
-                    context.window.scene = original_scene
-                    
-            # 出力完了後、またはエラー発生時に一時シーンを確実に削除
-            bpy.data.scenes.remove(temp_scene)
             
     if errors:
         error_msg = "\n".join(errors)

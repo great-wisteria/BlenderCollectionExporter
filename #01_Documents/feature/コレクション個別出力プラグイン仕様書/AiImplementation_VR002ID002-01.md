@@ -11,11 +11,11 @@
 本実装は、仕様書の要件定義（VR002ID002-01）に従い、以下のステップで進める。
 
 ### Step 1: ループ全体の保護とfinallyブロックの堅牢化
-- [ ] `src/common/export_utils.py` の `export_collections` の改修
+- [x] `src/common/export_utils.py` の `export_collections` の改修
   - コレクションごとの `for` ループ内において、既存の事前処理（`get_collection_export_path`, `resolve_export_path`, `bpy.data.scenes.new`等）を含む一連の処理全体をカバーする大きな `try-except` ブロックで囲む。
   - 事前処理でエラーが発生した場合、`errors.append(...)` で記録し、`continue` で次のコレクション処理へ移行するようにする。
   - `finally` ブロック内で実行している「アクティブシーンの復元処理」自体をネストした `try-except` で囲む。これにより、シーンの復元が失敗しても処理が止まらず、その直後にある `bpy.data.scenes.remove(temp_scene)` が必ず実行されるようにする。
-- [ ] コーディング規約（`coding-style.md`）への準拠
+- [x] コーディング規約（`coding-style.md`）への準拠
   - 関数のdocstring（来歴）に `- [VR002ID002-01] エラー処理の抜け漏れ対応` を追記する。
 
 ## 4. 変更後のコードイメージ
