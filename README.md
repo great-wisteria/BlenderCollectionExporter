@@ -1,6 +1,6 @@
 # Blender Collection Exporter User Manual
 
-## 1. Overview (Goal)
+## 1. Overview
 This manual explains how to use the **Blender Collection Exporter** add-on. This add-on allows you to easily export specific collections as separate `.blend` files directly from the Outliner's right-click context menu. It is ideal for extracting only the necessary assets from massive scene files to enable safe, asset-level version control and independent rollbacks using Git.
 
 ## 2. Terms and Explanations
